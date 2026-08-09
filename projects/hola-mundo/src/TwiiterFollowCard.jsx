@@ -1,7 +1,9 @@
 import {useState} from 'react'
+import PropTypes from 'prop-types'
 
 export function TwiiterFollowCard({ children, userName, initialIsFollowing }) {
     const [isFollowing, setIsFollowing] = useState(initialIsFollowing)
+    const [avatarFailed, setAvatarFailed] = useState(false)
 
     const text  = isFollowing ? 'Siguiendo' : 'Seguir'
     const buttonclassName = isFollowing 
@@ -11,13 +13,24 @@ export function TwiiterFollowCard({ children, userName, initialIsFollowing }) {
     const handleclick = () => {
         setIsFollowing(!isFollowing)
     }
+
+    const handleAvatarError = (event) => {
+        console.error(`No se ha podido cargar el avatar de @${userName}:`, event.target.src)
+        setAvatarFailed(true)
+    }
     
     return (
         <article className="tw-followCard">
             <header className='tw-followCard-header'>
-                <img 
-                className='tw-followCard-avatar'
-                alt="El avatar" src={'https://unavatar.io/' + userName} />
+                {
+                    avatarFailed
+                        ? <span className='tw-followCard-avatar' role='img' aria-label={`Avatar de @${userName} no disponible`}>?</span>
+                        : <img
+                            className='tw-followCard-avatar'
+                            alt="El avatar"
+                            src={'https://unavatar.io/' + userName}
+                            onError={handleAvatarError} />
+                }
                 <div className='tw-followCard-info'>
                     {children}
                     <span className='tw-followCard-infoUserName'>@{userName}</span>
@@ -33,4 +46,10 @@ export function TwiiterFollowCard({ children, userName, initialIsFollowing }) {
         </article>
     
     )
+}
+
+TwiiterFollowCard.propTypes = {
+    children: PropTypes.node,
+    userName: PropTypes.string.isRequired,
+    initialIsFollowing: PropTypes.bool
 }
